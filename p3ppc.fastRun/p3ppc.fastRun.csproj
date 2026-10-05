@@ -23,6 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\p3ppc.InputLibrary.Interfaces\p3ppc.InputLibrary.Interfaces.csproj" />
+    <ProjectReference Include="..\..\p3ppc.InputLibrary\p3ppc.InputLibrary.Interfaces\p3ppc.InputLibrary.Interfaces.csproj" />
   </ItemGroup>
 </Project>

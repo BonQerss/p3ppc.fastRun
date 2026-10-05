@@ -1,7 +1,7 @@
 {
-  "ModId": "p3ppc.fastRun",
-  "ModName": "Fast Run",
-  "ModAuthor": "NORADEX",
+  "ModId": "p3ppc.sprint",
+  "ModName": "Sprint",
+  "ModAuthor": "Noradex",
   "ModVersion": "1.0.0",
   "ModDescription": "Adds faster running with simple speed, hold, and toggle settings.",
   "ModDll": "p3ppc.fastRun.dll",

@@ -1,3 +1,4 @@
+using p3ppc.InputLibrary.Interfaces;
 using p3ppc.fastRun.Template.Configuration;
 using System.ComponentModel;
 

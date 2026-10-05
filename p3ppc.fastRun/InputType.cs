@@ -1,4 +1,4 @@
-namespace p3ppc.fastRun;
+namespace p3ppc.InputLibrary.Interfaces;
 
 [Flags]
 public enum InputType : uint
@@ -15,5 +15,5 @@ public enum InputType : uint
     Triangle = 0x1000,
     Circle = 0x2000,
     Cross = 0x4000,
-    Square = 0x8000,
+    Square = 0x8000
 }
