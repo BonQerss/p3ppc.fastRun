@@ -1,0 +1,31 @@
+{
+  "ModId": "p3ppc.fastRun",
+  "ModName": "Fast Run",
+  "ModAuthor": "NORADEX",
+  "ModVersion": "1.0.0",
+  "ModDescription": "Adds faster running with simple speed, hold, and toggle settings.",
+  "ModDll": "p3ppc.fastRun.dll",
+  "ModIcon": "",
+  "ModR2RManagedDll32": "",
+  "ModR2RManagedDll64": "x64/p3ppc.fastRun.dll",
+  "ModNativeDll32": "",
+  "ModNativeDll64": "",
+  "Tags": [],
+  "CanUnload": false,
+  "HasExports": false,
+  "IsLibrary": false,
+  "ReleaseMetadataFileName": "p3ppc.fastRun.ReleaseMetadata.json",
+  "IsUniversalMod": false,
+  "ModDependencies": [
+    "p3ppc.InputLibrary",
+    "Reloaded.Memory.SigScan.ReloadedII",
+    "reloaded.sharedlib.hooks"
+  ],
+  "OptionalDependencies": [],
+  "SupportedAppId": [
+    "p3p.exe"
+  ],
+  "ProjectUrl": "",
+  "CreatorUrl": "",
+  "IsSeparator": false
+}
