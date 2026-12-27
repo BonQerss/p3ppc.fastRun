@@ -1,0 +1,40 @@
+{
+  "ModId": "p3ppc.goFast",
+  "ModName": "goFast",
+  "ModAuthor": "Noradex",
+  "ModVersion": "1.0.0",
+  "ModDescription": "Sprint, faster buffs and regen passives, and warping to discovered floors.",
+  "ModDll": "p3ppc.goFast.dll",
+  "ModIcon": "Preview.png",
+  "ModR2RManagedDll32": "",
+  "ModR2RManagedDll64": "x64/p3ppc.goFast.dll",
+  "ModNativeDll32": "",
+  "ModNativeDll64": "",
+  "Tags": [],
+  "CanUnload": false,
+  "HasExports": false,
+  "IsLibrary": false,
+  "ReleaseMetadataFileName": "p3ppc.goFast.ReleaseMetadata.json",
+  "IsUniversalMod": false,
+  "ModDependencies": [
+    "p3ppc.InputLibrary",
+    "Reloaded.Memory.SigScan.ReloadedII",
+    "reloaded.sharedlib.hooks",
+    "p5rpc.modloader",
+    "reloaded.universal.fileemulationframework.bf",
+    "reloaded.universal.fileemulationframework.pak"
+  ],
+  "OptionalDependencies": [],
+  "SupportedAppId": [
+    "p3p.exe"
+  ],
+  "ProjectUrl": "https://gamebanana.com/mods/744619",
+  "CreatorUrl": "",
+  "IsSeparator": false,
+  "PluginData": {
+    "GameBanana": {
+      "ItemType": "Mod",
+      "ItemId": 744619
+    }
+  }
+}

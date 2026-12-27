@@ -7,11 +7,19 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>enable</ImplicitUsings>
-    <OutputPath>$(RELOADEDIIMODS)/p3ppc.fastRun</OutputPath>
+    <OutputPath>$(RELOADEDIIMODS)/p3ppc.goFast</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>
     <Content Include="ModConfig.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Preview.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <!-- Kept out of a root-level FEmulator folder on purpose: the emulators would load
+         that automatically. goFast registers WarpFast\FEmulator only when warpFAST is enabled. -->
+    <Content Include="WarpFast\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -24,5 +32,16 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\p3ppc.InputLibrary\p3ppc.InputLibrary.Interfaces\p3ppc.InputLibrary.Interfaces.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BF.File.Emulator.Interfaces">
+      <HintPath>$(RELOADEDIIMODS)/reloaded.universal.fileemulationframework.bf/BF.File.Emulator.Interfaces.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="PAK.Stream.Emulator.Interfaces">
+      <HintPath>$(RELOADEDIIMODS)/reloaded.universal.fileemulationframework.pak/PAK.Stream.Emulator.Interfaces.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
 </Project>

@@ -6,10 +6,10 @@
 using Reloaded.Hooks.ReloadedII.Interfaces;
 using Reloaded.Mod.Interfaces;
 using Reloaded.Mod.Interfaces.Internal;
-using p3ppc.fastRun.Template.Configuration;
-using p3ppc.fastRun.Configuration;
+using p3ppc.goFast.Template.Configuration;
+using p3ppc.goFast.Configuration;
 
-namespace p3ppc.fastRun.Template;
+namespace p3ppc.goFast.Template;
 
 public class Startup : IMod
 {

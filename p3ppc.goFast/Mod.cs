@@ -1,17 +1,19 @@
 using p3ppc.InputLibrary.Interfaces;
-using p3ppc.fastRun.Configuration;
-using p3ppc.fastRun.Template;
+using p3ppc.goFast.Configuration;
+using p3ppc.goFast.Features;
+using p3ppc.goFast.Template;
 using Reloaded.Hooks.Definitions;
 using Reloaded.Hooks.Definitions.X64;
 using IReloadedHooks = Reloaded.Hooks.ReloadedII.Interfaces.IReloadedHooks;
 
-namespace p3ppc.fastRun;
+namespace p3ppc.goFast;
 
 public sealed class Mod : ModBase
 {
     private Config _configuration;
     private IInputHook? _inputHook;
     private IHook<MovePlayerDelegate>? _movePlayerHook;
+    private BuffFast? _buffFast;
 
     private int _keyboardInput;
     private int _controllerInput;
@@ -26,28 +28,56 @@ public sealed class Mod : ModBase
             return;
         }
 
+        // warpFAST only needs the file emulators, so register it before anything that can bail out.
+        if (_configuration.EnableWarpFast)
+        {
+            WarpFast.Initialise(context.ModLoader, context.ModConfig.ModId);
+        }
+
+        if (_configuration.EnableHealFast)
+        {
+            HealFast.Initialise();
+        }
+
         IReloadedHooks? hooks = context.Hooks;
         if (hooks == null)
         {
-            Utils.LogError("Reloaded Hooks is not ready; enable the shared hooks mod.");
+            Utils.LogError("Reloaded Hooks is not ready; enable the shared hooks mod. fastRun and buffFAST are unavailable.");
             return;
         }
 
+        if (_configuration.EnableBuffFast)
+        {
+            _buffFast = new BuffFast(hooks);
+            _buffFast.Initialise();
+        }
+
+        InitialiseFastRun(context, hooks);
+
+        Utils.Log($"goFast is ready (fastRun: {OnOff(_configuration.EnableFastRun)}, buffFAST: {OnOff(_configuration.EnableBuffFast)}, " +
+                  $"healFAST: {OnOff(_configuration.EnableHealFast)}, warpFAST: {OnOff(_configuration.EnableWarpFast)}).");
+    }
+
+    private static string OnOff(bool value) => value ? "on" : "off";
+
+    // ---------------- fastRun ----------------
+
+    private void InitialiseFastRun(ModContext context, IReloadedHooks hooks)
+    {
         var inputHookController = context.ModLoader.GetController<IInputHook>();
         if (inputHookController == null || !inputHookController.TryGetTarget(out _inputHook) || _inputHook == null)
         {
-            Utils.LogError("P3P Input Library is not ready; enable it.");
+            Utils.LogError("P3P Input Library is not ready; enable it. fastRun is unavailable.");
             return;
         }
 
         _inputHook.OnInput += OnInput;
 
+        // The hook is always installed so fastRun can be switched on and off without a restart.
         Utils.SigScan("40 53 48 83 EC 50 0F 29 74 24 ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 ?? 48 8B D9 0F 28 F1 48 8D 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 5B ??", "MovePlayer", address =>
         {
             _movePlayerHook = hooks.CreateHook<MovePlayerDelegate>(MovePlayer, address).Activate();
         });
-
-        Utils.Log("Fast Run is ready.");
     }
 
     private void OnInput(int input, bool risingEdge, bool controlType)
@@ -73,7 +103,7 @@ public sealed class Mod : ModBase
             if (isRunPressed && !wasRunPressed)
             {
                 _fastRunActive = !_fastRunActive;
-                Utils.LogDebug($"Fast Run toggled {(_fastRunActive ? "on" : "off")}.");
+                Utils.LogDebug($"fastRun toggled {(_fastRunActive ? "on" : "off")}.");
             }
 
             return;
@@ -84,13 +114,13 @@ public sealed class Mod : ModBase
         if (_fastRunActive != fastRunActive)
         {
             _fastRunActive = fastRunActive;
-            Utils.LogDebug($"Fast Run {(_fastRunActive ? "started" : "stopped")}.");
+            Utils.LogDebug($"fastRun {(_fastRunActive ? "started" : "stopped")}.");
         }
     }
 
     private void MovePlayer(nint controller, float distance)
     {
-        if (_fastRunActive)
+        if (_fastRunActive && _configuration.EnableFastRun)
         {
             distance *= (float)_configuration.RunSpeedMultiplier;
         }
@@ -107,7 +137,7 @@ public sealed class Mod : ModBase
         _controllerInput = 0;
         _fastRunActive = false;
 
-        Utils.LogDebug("Fast Run settings updated.");
+        Utils.LogDebug("goFast settings updated. buffFAST, healFAST and warpFAST changes apply after a restart.");
     }
 
     [Function(CallingConventions.Microsoft)]

@@ -1,8 +1,8 @@
 using Reloaded.Mod.Interfaces;
 using IReloadedHooks = Reloaded.Hooks.ReloadedII.Interfaces.IReloadedHooks;
-using p3ppc.fastRun.Configuration;
+using p3ppc.goFast.Configuration;
 
-namespace p3ppc.fastRun.Template;
+namespace p3ppc.goFast.Template;
 
 /// <summary>
 /// Represents information passed in from the mod loader template to the implementing mod.

@@ -1,0 +1,773 @@
+import("field.msg");
+
+// Square in Tartarus opens the warp-enabled order menu. Hooking tartaros_order_party (not the whole
+// field_order_party) keeps other mods that hook field_order_party (e.g. Open Source Mod Menu) working:
+// their call to the original still reaches this.
+void tartaros_order_party_hook()
+{
+    tartaros_order_party_warp();
+}
+
+void order_initialize_hook()
+{
+    int var29;
+
+    BIT_OFF(5088);
+    BIT_OFF(5089);
+    var29 = 0;
+    party_tiredness();
+    BIT_OFF(3571);
+    BIT_OFF(3572);
+
+    if ((gVar37 == 0) || (gVar37 == 1))
+    {
+        BIT_OFF(3570);
+    }
+    else
+    {
+
+        if (FLD_FUNCTION_0046() == 1)
+        {
+
+            if (((gVar37 == 8) || (gVar37 == 9)) || (gVar37 == 0x10))
+            {
+                var29 = 1;
+            }
+            else if (((gVar37 == 28) || (gVar37 == 29)) || (gVar37 == 35))
+            {
+                var29 = 1;
+            }
+            else if (((((gVar37 == 46) || (gVar37 == 47)) || (gVar37 == 53)) || (gVar37 == 54)) || (gVar37 == 60))
+            {
+                var29 = 1;
+            }
+            else if (((((gVar37 == 79) || (gVar37 == 80)) || (gVar37 == 89)) || (gVar37 == 90)) || (gVar37 == 95))
+            {
+                var29 = 1;
+            }
+            else if (((((gVar37 == 107) || (gVar37 == 108)) || (gVar37 == 116)) || (gVar37 == 117)) || (gVar37 == 125))
+            {
+                var29 = 1;
+            }
+            else if (((((gVar37 == 137) || (gVar37 == 138)) || (gVar37 == 146)) || (gVar37 == 147)) || (gVar37 == 155))
+            {
+                var29 = 1;
+            }
+            else if ((((((gVar37 == 168) || (gVar37 == 169)) || (gVar37 == 178)) || (gVar37 == 179)) || (gVar37 == 186)) || (gVar37 == 187))
+            {
+                var29 = 1;
+            }
+
+        }
+        else if ((((gVar37 == 5) || (gVar37 == 10)) || (gVar37 == 14)) || (gVar37 == 0x10))
+        {
+            var29 = 1;
+        }
+        else if ((((((gVar37 == 25) || (gVar37 == 36)) || (gVar37 == 40)) || (gVar37 == 47)) || (gVar37 == 59)) || (gVar37 == 0x40))
+        {
+            var29 = 1;
+        }
+        else if ((((((gVar37 == 72) || (gVar37 == 85)) || (gVar37 == 89)) || (gVar37 == 98)) || (gVar37 == 110)) || (gVar37 == 114))
+        {
+            var29 = 1;
+        }
+        else if ((((((gVar37 == 122) || (gVar37 == 135)) || (gVar37 == 139)) || (gVar37 == 146)) || (gVar37 == 160)) || (gVar37 == 164))
+        {
+            var29 = 1;
+        }
+        else if ((((((gVar37 == 171) || (gVar37 == 180)) || (gVar37 == 190)) || (gVar37 == 201)) || (gVar37 == 211)) || (gVar37 == 214))
+        {
+            var29 = 1;
+        }
+        else if (((((((((((gVar37 == 220) || (gVar37 == 228)) || (gVar37 == 236)) || (gVar37 == 244)) || (gVar37 == 236)) || (gVar37 == 244)) || (gVar37 == 252)) || (gVar37 == 254)) || (gVar37 == 258)) || (gVar37 == 262)) || (gVar37 == 263))
+        {
+            var29 = 1;
+        }
+        else if (gVar37 == 299)
+        {
+            var29 = 1;
+        }
+
+        if (var29 == 1)
+        {
+            BIT_ON(3567);
+        }
+        else
+        {
+            BIT_OFF(3567);
+        }
+
+        BIT_ON(3570);
+    }
+
+}
+
+
+// Refresh the per-floor Warp availability before the OUTER Square menu is built.
+// OOB BIT_CHK addresses below are calculated from the actual Flags base
+// used by P3P 1.0 and 1.1: DAT_1433634CC.
+// This must run before TARTAROS_ORDER_WARP_SEL applies its 0x80 hide mask;
+// putting it only inside warp_shortcut_menu() is too late because that function
+// cannot be reached while the Warp entry is hidden.
+void refresh_warp_discovery_flags()
+{
+    int var48;
+    int var49;
+    int var50;
+    int var51;
+    int var52;
+    int var53;
+    int var54;
+    int var55;
+    int var56;
+    // Rebuild the stair-found flag from the current floor's native map state.
+    //
+    // The dungeon cell table begins at DAT_1409D0340.  For each 0x10-byte cell:
+    //   +0x81 = active/origin marker
+    //   +0x82 = dungeon object type (8 = stairs)
+    //   +0x87 = multi-cell mapping marker (2 = remap through FUN_1401DEA10)
+    //
+    // The revealed-map bytes live at DAT_1409E0AD0[256].
+    //
+    // P3P does NOT always use raw x+y*16 as the revealed-map index.  For
+    // multi-cell objects, FUN_1401DEA10 remaps the cell to its active origin
+    // (current, above, left, or above-left).  Mirror that logic here using
+    // negative BIT_CHK indices so stairs work as soon as the player reveals them.
+    // Preserve a party-reported stair discovery; only add self-discovery.
+    if (BIT_CHK(5088))
+    {
+        goto warp_stair_scan_done;
+    }
+    var48 = 0;
+
+warp_stair_scan:
+    // Each dungeon cell is 0x10 bytes, therefore bit indices advance by 128.
+    var51 = (var48 * 128);
+
+    // Exact dungeon type byte == 8 (only bit 3 set).
+    if (((((((BIT_CHK((-348751981 + var51)) && !BIT_CHK((-348751984 + var51))) && !BIT_CHK((-348751983 + var51))) && !BIT_CHK((-348751982 + var51))) && !BIT_CHK((-348751980 + var51))) && !BIT_CHK((-348751979 + var51))) && !BIT_CHK((-348751978 + var51))) && !BIT_CHK((-348751977 + var51)))
+    {
+        var52 = var48;
+
+        // Exact +0x87 byte == 2.  These cells use FUN_1401DEA10's remapped
+        // revealed-map index rather than necessarily using var48 directly.
+        if (((((((BIT_CHK((-348751943 + var51)) && !BIT_CHK((-348751944 + var51))) && !BIT_CHK((-348751942 + var51))) && !BIT_CHK((-348751941 + var51))) && !BIT_CHK((-348751940 + var51))) && !BIT_CHK((-348751939 + var51))) && !BIT_CHK((-348751938 + var51))) && !BIT_CHK((-348751937 + var51)))
+        {
+            var54 = (var48 / 16);
+            var55 = (var48 - (var54 * 16));
+            var56 = 0;
+
+            // Current cell is the active origin.
+            if (BIT_CHK((-348751992 + var51)))
+            {
+                var52 = var48;
+                var56 = 1;
+            }
+
+            // Otherwise FUN_1401DEA10 checks the cell above.
+            if ((var56 == 0) && (var54 > 0))
+            {
+                var53 = (var51 - 2048);
+
+                if (BIT_CHK((-348751992 + var53)) && (((((((BIT_CHK((-348751943 + var53)) && !BIT_CHK((-348751944 + var53))) && !BIT_CHK((-348751942 + var53))) && !BIT_CHK((-348751941 + var53))) && !BIT_CHK((-348751940 + var53))) && !BIT_CHK((-348751939 + var53))) && !BIT_CHK((-348751938 + var53))) && !BIT_CHK((-348751937 + var53))))
+                {
+                    var52 = (var48 - 16);
+                    var56 = 1;
+                }
+            }
+
+            // Then the cell to the left.
+            if ((var56 == 0) && (var55 > 0))
+            {
+                var53 = (var51 - 128);
+
+                if (BIT_CHK((-348751992 + var53)) && (((((((BIT_CHK((-348751943 + var53)) && !BIT_CHK((-348751944 + var53))) && !BIT_CHK((-348751942 + var53))) && !BIT_CHK((-348751941 + var53))) && !BIT_CHK((-348751940 + var53))) && !BIT_CHK((-348751939 + var53))) && !BIT_CHK((-348751938 + var53))) && !BIT_CHK((-348751937 + var53))))
+                {
+                    var52 = (var48 - 1);
+                    var56 = 1;
+                }
+            }
+
+            // Finally the cell above-left.
+            if ((var56 == 0) && (var54 > 0) && (var55 > 0))
+            {
+                var53 = (var51 - 2176);
+
+                if (BIT_CHK((-348751992 + var53)) && (((((((BIT_CHK((-348751943 + var53)) && !BIT_CHK((-348751944 + var53))) && !BIT_CHK((-348751942 + var53))) && !BIT_CHK((-348751941 + var53))) && !BIT_CHK((-348751940 + var53))) && !BIT_CHK((-348751939 + var53))) && !BIT_CHK((-348751938 + var53))) && !BIT_CHK((-348751937 + var53))))
+                {
+                    var52 = (var48 - 17);
+                }
+            }
+        }
+
+        // Read DAT_1409E0AD0[var52].bit0. BIT_CHK's signed negative-index
+        // arithmetic lands one dword ahead for non-aligned byte indices, so
+        // compensate for bytes 1-3 of each dword.
+        var49 = (-348213216 + (var52 * 8));
+        var50 = (var52 - ((var52 / 4) * 4));
+
+        if (var50 != 0)
+        {
+            var49 = (var49 - 32);
+        }
+
+        if (BIT_CHK(var49))
+        {
+            BIT_ON(5088);
+            goto warp_stair_scan_done;
+        }
+    }
+
+    var48 = (var48 + 1);
+
+    if (var48 < 256)
+    {
+        goto warp_stair_scan;
+    }
+
+warp_stair_scan_done:
+
+    // DAT_1409E0ACA is the native special-destination discovery latch used
+    // by the player/party reveal path that reports status 2 (the access point).
+    // It is reset by the game's dungeon/minimap reset routine each floor.
+    // Read byte bit 0 using the same out-of-bounds BIT_CHK technique.
+    if (!BIT_CHK(5089) && BIT_CHK(-348213296))
+    {
+        BIT_ON(5089);
+    }
+}
+
+void tartaros_order_party_warp()
+{
+    int var9;
+    int var11;
+    int var10;
+
+    var9 = 0;
+
+    if (FLD_FUNCTION_0031(6, 339) == 1)
+    {
+        var9 = 1;
+    }
+
+    gVar61 = 42;
+    gVar62 = 43;
+    gVar63 = 44;
+    gVar64 = 45;
+    gVar65 = 46;
+    gVar66 = 47;
+    gVar67 = 48;
+    gVar68 = 50;
+    gVar69 = 52;
+    gVar70 = 51;
+    gVar82 = 53;
+    gVar74 = 17;
+
+    if (BIT_CHK(3123))
+    {
+        gVar60 = 6;
+        gVar96 = 6;
+        gVar97 = 4;
+        gVar71 = 36;
+        gVar72 = 37;
+        gVar73 = 26;
+        gVar75 = 38;
+        gVar76 = 39;
+        gVar77 = 40;
+        gVar79 = 41;
+        gVar80 = 35;
+    }
+    else
+    {
+        gVar60 = 4;
+        gVar96 = 4;
+        gVar97 = 4;
+        gVar71 = 20;
+        gVar72 = 21;
+        gVar73 = 18;
+        gVar75 = 22;
+        gVar76 = 23;
+        gVar77 = 24;
+        gVar79 = 25;
+        gVar80 = 19;
+    }
+
+    var11 = 0;
+    gVar37 = FLD_FUNCTION_0004();
+    check_party_member();
+
+    // Discover stairs/access point BEFORE deciding whether menu entry 7 is hidden.
+    refresh_warp_discovery_flags();
+
+    if (BIT_CHK(3571))
+    {
+        var11 = (var11 + 2);
+    }
+
+    if (!BIT_CHK(3571))
+    {
+        var11 = (var11 + 1);
+    }
+
+    if (!BIT_CHK(3572))
+    {
+        var11 = (var11 + 4);
+    }
+
+    if (BIT_CHK(3572))
+    {
+        var11 = (var11 + 8);
+    }
+
+    if (BIT_CHK(3123))
+    {
+        if (var9 == 0)
+        {
+            var11 = (var11 + 0x20);
+        }
+        else
+        {
+            var11 = (var11 + 0x10);
+        }
+    }
+    else
+    {
+        var11 = (var11 + 48);
+    }
+
+    if (BIT_CHK(3567) || (!BIT_CHK(5088) && !BIT_CHK(5089)))
+    {
+        var11 = (var11 + 0x80);
+    }
+
+    if (!BIT_CHK(4065))
+    {
+        var11 = (var11 + 0x100);
+    }
+
+    // Nobody to give orders to (solo, or every ally is down).  Vanilla drops
+    // straight into Fuuka's dialogue here, which made Warp unreachable.  When a
+    // destination is available, show the Square menu with the four party
+    // orders hidden instead; BGM / Ask Fuuka keep their normal visibility.
+    if ((gVar21 == gVar22) && !BIT_CHK(3567) && (BIT_CHK(5088) || BIT_CHK(5089)))
+    {
+        // var11 already hides one entry of each pair; hide the other one too.
+        if (BIT_CHK(3571))
+        {
+            var11 = (var11 + 1);
+        }
+        else
+        {
+            var11 = (var11 + 2);
+        }
+
+        if (BIT_CHK(3572))
+        {
+            var11 = (var11 + 4);
+        }
+        else
+        {
+            var11 = (var11 + 8);
+        }
+
+        NAVI_OPEN(0, 0, 0, gVar96, 2, 0, 0);
+        MSG_WND_DSP();
+        MSG(gVar73);
+    }
+    else if (gVar21 == gVar22)
+    {
+        if (!BIT_CHK(4065))
+        {
+            var11 = (var11 + 0x100);
+        }
+
+        NAVI_OPEN(0, 0, 0, gVar96, 2, 0, 0);
+        MSG_WND_DSP();
+        MSG(gVar73);
+
+        if (!BIT_CHK(3123))
+        {
+            MSG_WND_CLS();
+            NAVI_CLOSE(0);
+
+            if (BIT_CHK(4065))
+            {
+                debug_mode();
+            }
+        }
+        else
+        {
+            order_for_huka();
+        }
+
+        return;
+    }
+    else
+    {
+        MSG_WND_DSP();
+        MSG(gVar74);
+    }
+
+    SEL_DEFKEY(14, 6);
+    FUNCTION_0006(var11);
+    var10 = SEL(TARTAROS_ORDER_WARP_SEL);
+    MSG_WND_CLS();
+
+    if (var10 == 0)
+    {
+        if (BIT_CHK(3567))
+        {
+            order_stop();
+            return;
+        }
+
+        BIT_OFF(3571);
+        FLD_FUNCTION_0013(0);
+        FLD_START_SUPPORT_MSG(gVar60, gVar75);
+    }
+    else if (var10 == 1)
+    {
+        if (BIT_CHK(3567))
+        {
+            order_stop();
+            return;
+        }
+
+        BIT_ON(3571);
+        FLD_FUNCTION_0013(1);
+        FLD_START_SUPPORT_MSG(gVar60, gVar76);
+    }
+    else if (var10 == 2)
+    {
+        if (BIT_CHK(3567))
+        {
+            order_stop();
+            return;
+        }
+
+        BIT_OFF(3572);
+        FLD_FUNCTION_0014(1);
+        FLD_START_SUPPORT_MSG(gVar60, gVar77);
+    }
+    else if (var10 == 3)
+    {
+        if (BIT_CHK(3567))
+        {
+            order_stop();
+            return;
+        }
+
+        if (!BIT_CHK(3122))
+        {
+            NAVI_CLOSE(0);
+            BIT_ON(3122);
+            FUNCTION_002D(11);
+        }
+
+        BIT_ON(3572);
+        FLD_FUNCTION_0014(0);
+        FLD_START_SUPPORT_MSG(gVar60, gVar79);
+    }
+    else if (var10 == 4)
+    {
+        if (BIT_CHK(3567))
+        {
+            order_stop();
+            return;
+        }
+
+        NAVI_CLOSE(0);
+        NAVI_OPEN(0, 0, 0, gVar96, 0, 0, 0);
+        MSG_WND_DSP();
+        order_to_change_bgm();
+        return;
+    }
+    else if (var10 == 5)
+    {
+        if (BIT_CHK(3567))
+        {
+            order_stop();
+            return;
+        }
+
+        NAVI_CLOSE(0);
+        NAVI_OPEN(0, 0, 0, gVar96, 0, 0, 0);
+        MSG_WND_DSP();
+        MSG(HUKA_ORDER);
+        order_for_huka();
+        return;
+    }
+    else if (var10 == 6)
+    {
+        NAVI_CLOSE(0);
+    }
+    else if (var10 == 7)
+    {
+
+        if (BIT_CHK(3567))
+        {
+            NAVI_CLOSE(0);
+            return;
+        }
+
+        NAVI_CLOSE(0);
+        warp_shortcut_menu();
+        return;
+    }
+    else if (var10 == 8)
+    {
+        debug_mode();
+        return;
+    }
+}
+
+void tartaros_upstair_hook()
+{
+    BIT_ON(5088);
+    gVar37 = FLD_FUNCTION_0004();
+    check_party_member();
+
+    if ((gVar100 >= 1) || (gVar22 >= 1))
+    {
+        MSG_WND_DSP();
+        NAVI_OPEN(0, 0, 0, gVar96, 2, 0, 0);
+
+        if ((gVar22 >= 1) && (gVar100 >= 1))
+        {
+            MSG(gVar71);
+        }
+        else if (gVar100 >= 1)
+        {
+            MSG(gVar72);
+        }
+        else if (gVar22 >= 1)
+        {
+            MSG(gVar73);
+        }
+
+        SEL_DEFKEY(14, 1);
+
+        if (SEL(gVar79) != 0)
+        {
+            NAVI_CLOSE(0);
+            MSG_WND_CLS();
+            return;
+        }
+
+        MSG(gVar77);
+        NAVI_CLOSE(0);
+        MSG_WND_CLS();
+    }
+    else if (FLD_FUNCTION_005B() != -1)
+    {
+        MSG_WND_DSP();
+        NAVI_OPEN(0, 0, 0, gVar96, 2, 0, 0);
+        MSG(gVar74);
+        SEL_DEFKEY(14, 1);
+
+        if (SEL(gVar79) != 0)
+        {
+            NAVI_CLOSE(0);
+            MSG_WND_CLS();
+            return;
+        }
+
+        MSG(gVar75);
+        NAVI_CLOSE(0);
+        MSG_WND_CLS();
+    }
+
+    leave_member_partyout();
+    item_transfer_all();
+    FADE(3, 20);
+    FUNCTION_000F();
+    heal_wave();
+
+    BIT_OFF(5088);
+    BIT_OFF(5089);
+    call_next_level();
+}
+
+void party_find_stair_hook()
+{
+    BIT_ON(5088);
+    return;
+}
+
+void party_find_escape_hook()
+{
+    BIT_ON(5089);
+    return;
+}
+
+void warp_return_to_entrance()
+{
+    gVar37 = FLD_FUNCTION_0004();
+    check_party_member();
+
+    if ((gVar100 >= 1) || (gVar22 >= 1))
+    {
+        MSG_WND_DSP();
+        NAVI_OPEN(0, 0, 0, gVar96, 2, 0, 0);
+
+        if ((gVar22 >= 1) && (gVar100 >= 1))
+        {
+            MSG(gVar71);
+        }
+        else if (gVar100 >= 1)
+        {
+            MSG(gVar72);
+        }
+        else if (gVar22 >= 1)
+        {
+            MSG(gVar73);
+        }
+
+        SEL_DEFKEY(14, 1);
+
+        if (SEL(gVar79) != 0)
+        {
+            NAVI_CLOSE(0);
+            MSG_WND_CLS();
+            return;
+        }
+
+        NAVI_CLOSE(0);
+        MSG_WND_CLS();
+    }
+    else if (FLD_FUNCTION_005B() != -1)
+    {
+        MSG_WND_DSP();
+        NAVI_OPEN(0, 0, 0, gVar96, 2, 0, 0);
+        MSG(gVar74);
+        SEL_DEFKEY(14, 1);
+
+        if (SEL(gVar79) != 0)
+        {
+            NAVI_CLOSE(0);
+            MSG_WND_CLS();
+            return;
+        }
+
+        NAVI_CLOSE(0);
+        MSG_WND_CLS();
+    }
+
+    BIT_OFF(5088);
+    BIT_OFF(5089);
+    BIT_ON(3193);
+    return_to_entrance();
+}
+
+void warp_shortcut_menu()
+{
+    int var46;
+    int var47;
+    var46 = 0;
+
+    if (BIT_CHK(3567))
+    {
+        return;
+    }
+
+    refresh_warp_discovery_flags();
+
+    if (!BIT_CHK(5088))
+    {
+        var46 = (var46 + 1);
+    }
+
+    if (!BIT_CHK(5089))
+    {
+        var46 = (var46 + 2);
+    }
+
+    MSG_WND_DSP();
+
+    if (!BIT_CHK(5088) && !BIT_CHK(5089))
+    {
+        MSG(WARP_SHORTCUT_NONE);
+        MSG_WND_CLS();
+        return;
+    }
+
+    MSG(WARP_SHORTCUT_PROMPT);
+    SEL_DEFKEY(14, 2);
+    FUNCTION_0006(var46);
+    var47 = SEL(WARP_SHORTCUT_SEL);
+    MSG_WND_CLS();
+
+    if (var47 == 0)
+    {
+        if (!BIT_CHK(5088))
+        {
+            MSG_WND_DSP();
+            MSG(WARP_SHORTCUT_STAIRS_LOCKED);
+            MSG_WND_CLS();
+            return;
+        }
+
+        NAVI_CLOSE(0);
+
+        // Do not let this floor's shortcut state survive the floor transition.
+        BIT_OFF(5088);
+        BIT_OFF(5089);
+        tartaros_upstair();
+        return;
+    }
+    else if (var47 == 1)
+    {
+        if (!BIT_CHK(5089))
+        {
+            MSG_WND_DSP();
+            MSG(WARP_SHORTCUT_ESCAPE_LOCKED);
+            MSG_WND_CLS();
+            return;
+        }
+
+        NAVI_CLOSE(0);
+        warp_return_to_entrance();
+        return;
+    }
+}
+
+// Clear the per-floor shortcut state at the actual floor-transition boundary.
+// order_initialize_hook is not guaranteed to run for every Tartarus floor change.
+void call_next_level_hook()
+{
+    BIT_OFF(5088);
+    BIT_OFF(5089);
+    tartaros_level_check();
+
+    if (FLD_FUNCTION_0004() == 257)
+    {
+        CALL_FIELD(15, 15, 0, 0);
+        return;
+    }
+    else if (FLD_FUNCTION_0004() == 261)
+    {
+        CALL_FIELD(15, 17, 0, 0);
+        return;
+    }
+
+    if (FLD_FUNCTION_0004() != 1)
+    {
+        FUNCTION_001E(3, 0);
+
+        if (FLD_FUNCTION_0046() == 1)
+        {
+            if (!BIT_CHK(727) && (FLD_FUNCTION_0004() == 186))
+            {
+                BIT_OFF(3124);
+                NEXT_TIME();
+                return;
+            }
+        }
+        else if ((((((FLD_FUNCTION_0004() == 1) || (FLD_FUNCTION_0004() == 0x10)) || (FLD_FUNCTION_0004() == 0x40)) || (FLD_FUNCTION_0004() == 114)) || (FLD_FUNCTION_0004() == 164)) || (FLD_FUNCTION_0004() == 214))
+        {
+            BGM_STOP(15);
+        }
+    }
+
+    FLD_FUNCTION_0002();
+}

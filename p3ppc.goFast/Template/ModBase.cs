@@ -1,6 +1,6 @@
-using p3ppc.fastRun.Configuration;
+using p3ppc.goFast.Configuration;
 
-namespace p3ppc.fastRun.Template;
+namespace p3ppc.goFast.Template;
 
 /// <summary>
 /// Base class for implementing mod functionality.

@@ -1,14 +1,15 @@
-using p3ppc.fastRun.Configuration;
+using p3ppc.goFast.Configuration;
 using Reloaded.Memory.SigScan.ReloadedII.Interfaces;
 using Reloaded.Mod.Interfaces;
 using System.Diagnostics;
 using System.Drawing;
+using System.Runtime.InteropServices;
 
-namespace p3ppc.fastRun;
+namespace p3ppc.goFast;
 
 internal static class Utils
 {
-    private const string LogPrefix = "[Fast Run]";
+    private const string LogPrefix = "[goFast]";
 
     private static ILogger _logger = null!;
     private static Config _configuration = null!;
@@ -68,4 +69,29 @@ internal static class Utils
             action(address);
         });
     }
+
+    /// <summary>Overwrites code bytes in the game's executable (Inaba "replacement" equivalent).</summary>
+    internal static bool WriteBytes(nint address, byte[] bytes)
+    {
+        if (!VirtualProtect(address, (nuint)bytes.Length, PageExecuteReadWrite, out uint oldProtect))
+        {
+            return false;
+        }
+
+        Marshal.Copy(bytes, 0, address, bytes.Length);
+        VirtualProtect(address, (nuint)bytes.Length, oldProtect, out _);
+        FlushInstructionCache(GetCurrentProcess(), address, (nuint)bytes.Length);
+        return true;
+    }
+
+    private const uint PageExecuteReadWrite = 0x40;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool VirtualProtect(nint address, nuint size, uint newProtect, out uint oldProtect);
+
+    [DllImport("kernel32.dll")]
+    private static extern bool FlushInstructionCache(nint process, nint address, nuint size);
+
+    [DllImport("kernel32.dll")]
+    private static extern nint GetCurrentProcess();
 }

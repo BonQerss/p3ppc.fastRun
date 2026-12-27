@@ -1,0 +1,192 @@
+void report_find_stair_hook()
+{
+    int var3;
+    BIT_ON(5088);
+    FLD_FUNCTION_0040();
+    gVar37 = FLD_FUNCTION_0004();
+    check_party_member();
+    MSG_WND_DSP();
+    MSG(REPORT_FIND_STAIR);
+
+    SEL_DEFKEY(14, 1);
+
+    if (FLD_FUNCTION_0046() == 1)
+    {
+        var3 = SEL(FES_GO_SEL);
+    }
+    else if (BIT_CHK(4104))
+    {
+        var3 = SEL(GO_SEL);
+    }
+    else
+    {
+        var3 = SEL(GO_SEL_G);
+    }
+
+    if (var3 == 0)
+    {
+
+        if (((gVar22 >= 1) || (gVar100 >= 1)) || (FLD_FUNCTION_005B() != -1))
+        {
+            MSG_WND_CLS();
+
+            if (BIT_CHK(3123) || (FLD_FUNCTION_0046() == 1))
+            {
+                NAVI_OPEN(0, 0, 0, 6, 2, 0, 0);
+            }
+            else
+            {
+                NAVI_OPEN(0, 0, 0, 4, 2, 0, 0);
+            }
+
+            MSG_WND_DSP();
+        }
+
+        if ((gVar22 >= 1) || (gVar100 >= 1))
+        {
+
+            if (BIT_CHK(3123) || (FLD_FUNCTION_0046() == 1))
+            {
+                MSG(UPSTAIR_HUKA_LEAVE_MEMBE);
+            }
+            else
+            {
+                MSG(UPSTAIR_MITSURU_LEAVE_ME);
+            }
+
+            NAVI_CLOSE(0);
+        }
+        else if (FLD_FUNCTION_005B() != -1)
+        {
+
+            if (BIT_CHK(3123))
+            {
+                MSG(UPSTAIR_HUKA_LEAVE_DISAP);
+            }
+            else
+            {
+                MSG(UPSTAIR_MITSURU_LEAVE_DI);
+            }
+
+            NAVI_CLOSE(0);
+        }
+        else
+        {
+            MSG(REPORT_FIND_STAIR_GO);
+        }
+
+        MSG_WND_CLS();
+        leave_member_partyout();
+        item_transfer_all_mitsu();
+        FADE(3, 20);
+        FUNCTION_000F();
+        heal_wave();
+        BIT_OFF(5088);
+        BIT_OFF(5089);
+        call_next_level();
+    }
+    else
+    {
+        NAVI_CLOSE(0);
+        MSG(REPORT_FIND_STAIR_STAY);
+        MSG_WND_CLS();
+    }
+
+}
+
+void report_find_escape_hook()
+{
+    int var4;
+    BIT_ON(5089);
+    FLD_FUNCTION_0040();
+    MSG_WND_DSP();
+    MSG(REPORT_FIND_ESCAPE);
+    SEL_DEFKEY(14, 1);
+
+    if (FLD_FUNCTION_0046() == 1)
+    {
+        var4 = SEL(FES_RETURN_SEL);
+    }
+    else
+    {
+        var4 = SEL(RETURN_SEL);
+    }
+
+    if (var4 == 0)
+    {
+        MSG(REPORT_FIND_ESCAPE_GO);
+        MSG_WND_CLS();
+        item_transfer_all_mitsu();
+        FADE(3, 20);
+        FUNCTION_000F();
+        FUNCTION_0020(3, 7);
+        SET_COUNT(1, 0);
+        BIT_OFF(5088);
+        BIT_OFF(5089);
+
+        if (FLD_FUNCTION_0046() == 1)
+        {
+
+            if ((FLD_FUNCTION_0004() >= 2) && (FLD_FUNCTION_0004() <= 20))
+            {
+                FCL_FUNCTION_0005(1, 1);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 21) && (FLD_FUNCTION_0004() <= 40))
+            {
+                FCL_FUNCTION_0005(1, 3);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 41) && (FLD_FUNCTION_0004() <= 70))
+            {
+                FCL_FUNCTION_0005(1, 5);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 71) && (FLD_FUNCTION_0004() <= 100))
+            {
+                FCL_FUNCTION_0005(1, 8);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 101) && (FLD_FUNCTION_0004() <= 130))
+            {
+                FCL_FUNCTION_0005(1, 11);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 131) && (FLD_FUNCTION_0004() <= 160))
+            {
+                FCL_FUNCTION_0005(1, 14);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 161) && (FLD_FUNCTION_0004() <= 190))
+            {
+                FCL_FUNCTION_0005(1, 17);
+                return;
+            }
+
+        }
+        else
+        {
+            CALL_FIELD(15, 18, 1, 0);
+            return;
+        }
+
+    }
+    else
+    {
+        MSG(REPORT_FIND_ESCAPE_STAY);
+        MSG_WND_CLS();
+    }
+
+}
+
+void party_find_stair_hook()
+{
+    BIT_ON(5088);
+    return;
+}
+
+void party_find_escape_hook()
+{
+    BIT_ON(5089);
+    return;
+}

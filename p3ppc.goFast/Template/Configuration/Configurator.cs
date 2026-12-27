@@ -1,7 +1,7 @@
 using Reloaded.Mod.Interfaces;
-using p3ppc.fastRun.Configuration;
+using p3ppc.goFast.Configuration;
 
-namespace p3ppc.fastRun.Template.Configuration;
+namespace p3ppc.goFast.Template.Configuration;
 
 public class Configurator : IConfiguratorV3
 {

@@ -1,0 +1,214 @@
+void dng_upstair_hook()
+{
+    BIT_ON(5088);
+    FLD_FUNCTION_0040();
+    gVar61 = 19;
+    gVar62 = 20;
+    gVar63 = 21;
+    gVar64 = 22;
+    gVar65 = 23;
+    gVar66 = 24;
+    gVar67 = 25;
+    gVar68 = 26;
+    gVar69 = 28;
+    gVar70 = 27;
+    gVar82 = 29;
+
+    if (BIT_CHK(3123))
+    {
+        gVar96 = 6;
+        gVar97 = 4;
+        gVar71 = 7;
+        gVar72 = 8;
+        gVar73 = 9;
+        gVar74 = 13;
+        gVar75 = 14;
+        gVar77 = 10;
+    }
+    else
+    {
+        gVar96 = 4;
+        gVar97 = 4;
+        gVar71 = 3;
+        gVar72 = 4;
+        gVar73 = 5;
+        gVar74 = 11;
+        gVar75 = 12;
+        gVar77 = 6;
+    }
+
+    gVar79 = 1;
+    tartaros_upstair();
+}
+
+void dng_escape_hook()
+{
+    BIT_ON(5089);
+    FLD_FUNCTION_0040();
+    gVar61 = 19;
+    gVar62 = 20;
+    gVar63 = 21;
+    gVar64 = 22;
+    gVar65 = 23;
+    gVar66 = 24;
+    gVar67 = 25;
+    gVar68 = 26;
+    gVar69 = 28;
+    gVar70 = 27;
+    gVar82 = 29;
+    gVar71 = 17;
+    gVar72 = 15;
+    gVar73 = 18;
+    gVar74 = 0x10;
+    gVar75 = 2;
+    dungeon_escape();
+}
+
+// dungeonat.bf carries its own copy of call_next_level, so the hook in
+// field.flow never runs when the stairs are used physically (the only way up
+// on guardian floors, where the Warp entry is hidden).  Without this, the
+// BIT_ON(5088) from dng_upstair_hook survives into the next floor.
+void call_next_level_hook()
+{
+    BIT_OFF(5088);
+    BIT_OFF(5089);
+    tartaros_level_check();
+
+    if (FLD_FUNCTION_0004() == 257)
+    {
+        CALL_FIELD(15, 15, 0, 0);
+        return;
+    }
+    else if (FLD_FUNCTION_0004() == 261)
+    {
+        CALL_FIELD(15, 17, 0, 0);
+        return;
+    }
+
+    if (FLD_FUNCTION_0004() != 1)
+    {
+        FUNCTION_001E(3, 0);
+
+        if (FLD_FUNCTION_0046() == 1)
+        {
+            if (!BIT_CHK(727) && (FLD_FUNCTION_0004() == 186))
+            {
+                BIT_OFF(3124);
+                NEXT_TIME();
+                return;
+            }
+        }
+        else if ((((((FLD_FUNCTION_0004() == 1) || (FLD_FUNCTION_0004() == 0x10)) || (FLD_FUNCTION_0004() == 0x40)) || (FLD_FUNCTION_0004() == 114)) || (FLD_FUNCTION_0004() == 164)) || (FLD_FUNCTION_0004() == 214))
+        {
+            BGM_STOP(15);
+        }
+    }
+
+    FLD_FUNCTION_0002();
+}
+
+// Same problem for the access point: dng_escape_hook sets 5089 and the vanilla
+// dungeon_escape never clears it, so it would still be set on the next visit.
+// Vanilla body, plus the clears once the player confirms leaving.
+void dungeon_escape_hook()
+{
+    MSG_WND_DSP();
+
+    if (BIT_CHK(3123) || (FLD_FUNCTION_0046() == 1))
+    {
+        NAVI_OPEN(0, 0, 0, 6, 0, 0, 0);
+        MSG(gVar71);
+    }
+    else
+    {
+        NAVI_OPEN(0, 0, 0, 4, 0, 0, 0);
+        MSG(gVar72);
+    }
+
+    SEL_DEFKEY(14, 1);
+
+    if (SEL(gVar75) == 0)
+    {
+
+        if (BIT_CHK(3123) || (FLD_FUNCTION_0046() == 1))
+        {
+            MSG(gVar73);
+        }
+        else
+        {
+            MSG(gVar74);
+        }
+
+        NAVI_CLOSE(0);
+        MSG_WND_CLS();
+        item_transfer_all();
+        FUNCTION_0010(1, 10, 255, 255, 255);
+        FUNCTION_000F();
+        FUNCTION_0020(3, 7);
+        SET_COUNT(1, 0);
+        BIT_OFF(5088);
+        BIT_OFF(5089);
+
+        if (FLD_FUNCTION_0046() == 1)
+        {
+
+            if ((FLD_FUNCTION_0004() >= 2) && (FLD_FUNCTION_0004() <= 20))
+            {
+                FCL_FUNCTION_0005(1, 1);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 21) && (FLD_FUNCTION_0004() <= 40))
+            {
+                FCL_FUNCTION_0005(1, 3);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 41) && (FLD_FUNCTION_0004() <= 70))
+            {
+                FCL_FUNCTION_0005(1, 5);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 71) && (FLD_FUNCTION_0004() <= 100))
+            {
+                FCL_FUNCTION_0005(1, 8);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 101) && (FLD_FUNCTION_0004() <= 130))
+            {
+                FCL_FUNCTION_0005(1, 11);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 131) && (FLD_FUNCTION_0004() <= 160))
+            {
+                FCL_FUNCTION_0005(1, 14);
+                return;
+            }
+            else if ((FLD_FUNCTION_0004() >= 161) && (FLD_FUNCTION_0004() <= 190))
+            {
+                FCL_FUNCTION_0005(1, 17);
+                return;
+            }
+
+        }
+        else
+        {
+            CALL_FIELD(15, 18, 1, 0);
+            return;
+        }
+
+    }
+
+    NAVI_CLOSE(0);
+    MSG_WND_CLS();
+}
+
+void party_find_stair_hook()
+{
+    BIT_ON(5088);
+    return;
+}
+
+void party_find_escape_hook()
+{
+    BIT_ON(5089);
+    return;
+}

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace p3ppc.fastRun.Template.Configuration;
+namespace p3ppc.goFast.Template.Configuration;
 
 public class Utilities
 {
