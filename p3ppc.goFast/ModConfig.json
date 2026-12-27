@@ -35,6 +35,17 @@
     "GameBanana": {
       "ItemType": "Mod",
       "ItemId": 744619
+    },
+    "GameBananaDependencies": {
+      "IdToConfigMap": {
+        "p3ppc.InputLibrary": {
+          "Config": {
+            "ItemType": "Mod",
+            "ItemId": 744616
+          },
+          "ReleaseMetadataName": "p3ppc.InputLibrary.ReleaseMetadata.json"
+        }
+      }
     }
   }
 }
